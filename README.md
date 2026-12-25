@@ -11,7 +11,7 @@ The interface is available in Russian (default) and English.
 
 - **Client directory.** Search, sort and archive clients, and see the date of each client's last session.
 - **Session book.** Read and edit notes on the page with autosave. A new session can open beside the previous one.
-- **EMDR targets.** Record status, age at the event, and optional SUD and VoC scores and cognitions for each session, then see a target's history in one place.
+- **EMDR targets.** Record status, age at the event, and initial, in-between and final observations for each session, then see a target's history in one place.
 - **Tags.** Tag a whole session or a single paragraph, then list every place a technique was used across all clients. Useful for preparing lectures or supervision.
 - **Templates.** Use your own Markdown templates for client profiles, sessions and targets.
 - **Plain files.** Everything is stored as Markdown with YAML properties and standard Obsidian links and tags. Your notes stay readable without the plugin.
@@ -51,7 +51,17 @@ To use English, open the plugin settings, change **Язык** to **English** and
 2. Choose **Use Clients in this vault**, or set another folder in the plugin settings. The plugin only reads and writes client records inside that folder.
 3. Add a client, then choose **New session**.
 4. Click **Edit** or double-click the text to write. Changes save after a short pause, or immediately with Cmd/Ctrl+S.
-5. Add targets under **Targets**, then use **Add observation** in a session to link one and record scores.
+5. Add targets under **Targets**, then use **Add observation** in a session.
+
+### Observations
+
+Each observation belongs to one session and one target:
+
+1. **Initial:** image, negative cognition, positive cognition, VoC, emotions, SUD and body sensations, in that order.
+2. **In between:** SUD, VoC and notes, as many times as needed.
+3. **Final:** closing SUD, VoC and notes for that session.
+
+Every field is optional, and a slider you have not touched records nothing. Enter moves to the next field and Cmd/Ctrl+Enter saves. Entries can be edited or deleted from the session or target page.
 
 ### Tags
 
@@ -79,7 +89,6 @@ Records are identified by IDs in their properties, so files can be renamed. Keep
 ### Current limitations
 
 - The book view shows plain text and headings. Use **Open note** for full Markdown rendering.
-- Existing observations can only be corrected in Obsidian's source mode.
 - Records with missing properties or duplicate IDs are left out, with a warning. They are not repaired automatically.
 - Client codes are assigned from the folders present, so keep archived folders to avoid reusing a code.
 - Mobile is not supported.

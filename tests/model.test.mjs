@@ -88,6 +88,11 @@ test("independent entries and optional scores", () => {
     ["voc", "2"],
   ])
     assert.throws(() => score(key, n));
+  const staged = (stage) =>
+    parse("s.md", { ...session, observations: [{ ...obs, stage }] });
+  assert.equal(staged("final").observations[0].stage, "final");
+  assert.equal(staged(undefined).observations[0].stage, undefined);
+  assert.throws(() => staged("later"));
 });
 
 test("age uses completed calendar years and rejects invalid dates", () => {

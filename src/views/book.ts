@@ -16,7 +16,8 @@ import {
 } from "../components/ui";
 import { PageEditor } from "../components/page-editor";
 import { tagPage } from "./tags";
-import { targetTools, history, ageText } from "./targets";
+import { history } from "./observations";
+import { targetTools, ageText } from "./targets";
 
 export const VIEW = "therapy-notes-book";
 const code = (c: Entry) => folderOf(c).split("/").pop()!;
@@ -33,6 +34,7 @@ export class Book extends ItemView {
   tag = "";
   tagSearch = "";
   tagScroll = 0;
+  showObservations = true;
   /** Start offset of the passage opened from the tag browser. */
   private passage?: number;
   private editor?: PageEditor;

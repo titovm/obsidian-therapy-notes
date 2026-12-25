@@ -81,11 +81,11 @@ for (const [i, label] of [
       j === 5
         ? "\nobservations:\n" +
           targets[0] +
-          "\n    sud: 4\n    voc: 3\n" +
+          "\n    stage: initial\n    image: Stepping onto the empty stage\n    nc: I will fail\n    pc: I can cope\n    voc: 3\n    emotions: Fear\n    sud: 4\n    body: Tight chest\n" +
           targets[1] +
           "\n" +
           targets[0] +
-          "\n    sud: 2\n    voc: 5"
+          "\n    stage: final\n    sud: 2\n    voc: 5"
         : j === 4
           ? "\nobservations:\n" + targets[0] + "\n    sud: 6"
           : "";

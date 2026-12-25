@@ -14,6 +14,8 @@ import {
   compareTargets,
   index,
   nextCode,
+  observation,
+  observationFields,
   parse,
   safePath,
   sameTag,
@@ -26,7 +28,7 @@ import {
   within,
   withoutTag,
 } from "../domain/model";
-import type { Block, Entry, Fields, Kind } from "../domain/model";
+import type { Block, Entry, Fields, Kind, Observation } from "../domain/model";
 
 export const defaults = {
   root: "",
@@ -408,11 +410,26 @@ export class Store {
     check(r.kind !== "session");
     return this.change(r, () => ({ status }));
   }
-  append(session: Entry, target: Entry, fields: Fields) {
+  /** Finds the entry again, refusing if the list changed in the meantime. */
+  private locate(list: unknown[], entry: { o: Observation; i: number }) {
+    check(
+      entry.i < list.length &&
+        JSON.stringify(observation(list[entry.i])) === JSON.stringify(entry.o),
+      "Record changed. Refresh and try again.",
+    );
+    return list[entry.i] as Fields;
+  }
+  saveObservation(
+    session: Entry,
+    target: Entry,
+    values: Fields,
+    previous?: { o: Observation; i: number },
+  ) {
     check(
       session.kind === "session" &&
         target.kind === "target" &&
-        session.client === target.client,
+        session.client === target.client &&
+        (!previous || previous.o.target_id === target.id),
     );
     return this.change(session, (fm) => {
       const current = parse(
@@ -424,12 +441,40 @@ export class Store {
           current.client === session.client &&
           current.kind === "target",
       );
-      return {
-        observations: [
-          ...((fm.observations as unknown[]) ?? []),
-          { ...fields, target_id: target.id, target: link(target) },
-        ],
+      const list = [...((fm.observations as unknown[]) ?? [])];
+      const custom = previous ? { ...this.locate(list, previous) } : {};
+      for (const key of ["stage", ...observationFields]) delete custom[key];
+      const { stage } = values;
+      check(
+        (stage !== "initial" && stage !== "final") ||
+          !list.some((x, i) => {
+            const o = observation(x);
+            return (
+              i !== previous?.i &&
+              o.target_id === target.id &&
+              o.stage === stage
+            );
+          }),
+        "This session already has an observation of this stage for the target.",
+      );
+      const entry = {
+        ...custom,
+        target_id: target.id,
+        target: link(target),
+        ...values,
       };
+      if (previous) list[previous.i] = entry;
+      else list.push(entry);
+      return { observations: list };
+    });
+  }
+  removeObservation(session: Entry, entry: { o: Observation; i: number }) {
+    check(session.kind === "session");
+    return this.change(session, (fm) => {
+      const list = [...((fm.observations as unknown[]) ?? [])];
+      this.locate(list, entry);
+      list.splice(entry.i, 1);
+      return { observations: list };
     });
   }
 }

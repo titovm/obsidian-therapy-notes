@@ -204,11 +204,13 @@ test("production bundle runs a synthetic client workflow with simulated Obsidian
       "schema_version: 1",
       "schema_version: 1\ncustom: preserved",
     ) + "\n# Ручная правка\n";
-  await s.append(first, target, { sud: 0, voc: 7 });
-  await s.append(first, other, {});
-  await s.append(first, target, { sud: 5, notes: "text" });
-  await s.append(last, target, { voc: 3 });
-  await assert.rejects(async () => s.append(first, s.list(b, "target")[0], {}));
+  await s.saveObservation(first, target, { sud: 0, voc: 7 });
+  await s.saveObservation(first, other, {});
+  await s.saveObservation(first, target, { sud: 5, notes: "text" });
+  await s.saveObservation(last, target, { voc: 3 });
+  await assert.rejects(async () =>
+    s.saveObservation(first, s.list(b, "target")[0], {}),
+  );
   assert.equal(fm(one).custom, "preserved");
   assert(one.text.endsWith("# Ручная правка\n"));
   assert.deepEqual(
@@ -244,17 +246,18 @@ test("production bundle runs a synthetic client workflow with simulated Obsidian
   book.visit(a, "session", first.id);
   await tick();
   assert(el.querySelector(".tn-preview").textContent.includes("Ручная правка"));
-  assert.equal(el.querySelectorAll("details>div").length, 3);
+  assert.equal(el.querySelectorAll(".tn-observation").length, 3);
   el.querySelector('button[aria-label="Add observation"]').click();
   const form = document.querySelector("form");
-  form.querySelector("select").value = target.id;
-  form.querySelector("input").value = "2";
+  const picker = form.querySelector("select");
+  picker.value = target.id;
+  picker.dispatchEvent(new window.Event("change"));
   form.requestSubmit();
   await tick();
   assert.equal(fm(one).observations.length, 4);
   s.refresh();
   book.visit(a, "target", target.id);
-  assert.equal(el.querySelectorAll("details>div").length, 4);
+  assert.equal(el.querySelectorAll(".tn-observation").length, 4);
   book.visit(a);
   el.querySelector('button[aria-label="New session"]').click();
   const date = document.querySelector("input[type=date]");
@@ -611,7 +614,10 @@ test("Russian is the default and leaves no English on screen or in stored values
     const target = store.list(id, "target")[0];
     assert(store.file(session).text.includes("## Фокус сессии"));
     assert.equal(fm(store.file(target)).status, "identified");
-    await store.append(session, target, { sud: 4, nc: "Я не справлюсь" });
+    await store.saveObservation(session, target, {
+      sud: 4,
+      nc: "Я не справлюсь",
+    });
     await store.addTag(session, "безопасное место".replace(" ", "-"));
     store.refresh();
     const book = viewFactory({});
@@ -678,4 +684,152 @@ test("Russian is the default and leaves no English on screen or in stored values
   } finally {
     settings = { language: "en" };
   }
+});
+
+test("observations follow the initial, in-between and final protocol and can be corrected", async () => {
+  const plugin = new mod.exports.default();
+  await plugin.onload();
+  const store = plugin.store;
+  const start = errors.length;
+  const id = await store.addClient("Protocol", "1980-01-01");
+  store.refresh();
+  const client = store.list(id, "client")[0];
+  await store.addSession(client, "2026-12-01");
+  const tid = await store.addTarget(client, "Stage");
+  store.refresh();
+  const file = store.file(store.list(id, "session")[0]);
+  const saved = () => fm(file).observations;
+  const book = viewFactory({});
+  await book.onOpen();
+  const el = book.contentEl;
+  const form = () => document.querySelector("form");
+  const refresh = async () => {
+    store.refresh();
+    book.draw();
+    await tick();
+  };
+  const labels = () =>
+    [...form().querySelectorAll("textarea, .tn-field input")].map(
+      (x) =>
+        x.getAttribute("aria-label") ?? x.parentElement.firstChild.textContent,
+    );
+  const input = (name) =>
+    [...form().querySelectorAll("textarea, .tn-field input")][
+      labels().indexOf(name)
+    ];
+  const type = (name, value) => {
+    const box = input(name);
+    box.value = value;
+    box.dispatchEvent(new window.Event("input"));
+  };
+  const save = async () => {
+    form().requestSubmit();
+    await tick();
+    assert.equal(form(), null);
+    await refresh();
+  };
+  const click = (label, at = 0) =>
+    el.querySelectorAll('button[aria-label="' + label + '"]')[at].click();
+  const select = (at, value) => {
+    const box = form().querySelectorAll("select")[at];
+    box.value = value;
+    box.dispatchEvent(new window.Event("change"));
+  };
+
+  book.visit(id);
+  await tick();
+  click("Add observation");
+  select(0, tid);
+  assert.equal(form().querySelectorAll("select")[1].value, "initial");
+  assert.deepEqual(labels(), [
+    "Image",
+    "Negative cognition",
+    "Positive cognition",
+    "VoC (1–7)",
+    "Emotions",
+    "SUD (0–10)",
+    "Body sensations",
+  ]);
+  type("Image", "Walking on\nthe stage");
+  type("Negative cognition", "I will fail");
+  type("Emotions", "Fear");
+  // Clicking an untouched slider at its lowest value records that value.
+  input("SUD (0–10)").click();
+  const enter = new window.KeyboardEvent("keydown", {
+    key: "Enter",
+    bubbles: true,
+    cancelable: true,
+  });
+  input("Negative cognition").dispatchEvent(enter);
+  assert(enter.defaultPrevented);
+  assert.equal(document.activeElement, input("Positive cognition"));
+  await save();
+  // VoC was never touched, so it is not recorded.
+  assert.deepEqual(Object.keys(saved()[0]), [
+    "target_id",
+    "target",
+    "stage",
+    "image",
+    "nc",
+    "emotions",
+    "sud",
+  ]);
+  assert.equal(saved()[0].sud, 0);
+
+  click("Final");
+  assert.deepEqual(labels(), ["SUD (0–10)", "VoC (1–7)", "Notes"]);
+  type("VoC (1–7)", "6");
+  await save();
+  assert.equal(el.querySelector('.tn-group button[aria-label="Final"]'), null);
+  click("Add observation");
+  select(0, tid);
+  const stage = form().querySelectorAll("select")[1];
+  assert.equal(stage.value, "interim");
+  assert.deepEqual(
+    [...stage.options].map((o) => o.disabled),
+    [true, false, true],
+  );
+  type("Notes", "Image is further away");
+  // Text survives closing the window by accident.
+  form().parentElement.parentElement.remove();
+  await tick();
+  click("Add observation");
+  assert.equal(input("Notes").value, "Image is further away");
+  await save();
+  const target = store.list(id, "target")[0];
+  await assert.rejects(
+    store.saveObservation(store.list(id, "session")[0], target, {
+      stage: "initial",
+    }),
+  );
+  const names = () =>
+    [...el.querySelectorAll(".tn-stage-name")].map((x) => x.textContent);
+  assert.deepEqual(names(), ["Initial", "In between", "Final"]);
+  assert.deepEqual(
+    saved().map((o) => o.stage),
+    ["initial", "final", "interim"],
+  );
+
+  file.text = file.text.replace("emotions: Fear", "emotions: Fear\n    own: 1");
+  await refresh();
+  const old = store.list(id, "session")[0].observations[0];
+  click("Edit observation");
+  assert.equal(input("Image").value, "Walking on\nthe stage");
+  type("Emotions", "Shame");
+  type("Negative cognition", "");
+  await save();
+  assert.equal(saved()[0].emotions, "Shame");
+  assert.equal(saved()[0].own, 1);
+  assert(!("nc" in saved()[0]));
+  await assert.rejects(
+    store.removeObservation(store.list(id, "session")[0], { o: old, i: 0 }),
+  );
+  click("Delete observation", 1);
+  await save();
+  assert.deepEqual(
+    saved().map((o) => o.stage),
+    ["initial", "final"],
+  );
+  assert.deepEqual(errors.slice(start), []);
+  await book.onClose();
 });

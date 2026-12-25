@@ -1,6 +1,27 @@
 export type Kind = "client" | "session" | "target";
 export type Fields = Record<string, unknown>;
+export const stages = ["initial", "interim", "final"] as const;
+export type Stage = (typeof stages)[number];
+/** In the order they are asked and written down. */
+export const observationFields = [
+  "image",
+  "nc",
+  "pc",
+  "voc",
+  "emotions",
+  "sud",
+  "body",
+  "notes",
+] as const;
+export type ObservationField = (typeof observationFields)[number];
+export const stageFields = {
+  initial: ["image", "nc", "pc", "voc", "emotions", "sud", "body"],
+  interim: ["sud", "voc", "notes"],
+  final: ["sud", "voc", "notes"],
+} as const;
 export type Observation = Fields & {
+  /** Missing on entries made before stages existed. */
+  stage?: Stage;
   target_id: string;
   target: string;
   sud?: number;
@@ -112,12 +133,15 @@ export function observation(x: unknown): Observation {
       typeof x.target === "string" &&
       /^\[\[[^\n\]]+\]\]$/.test(x.target),
   );
-  for (const key of ["nc", "pc", "body", "notes"])
+  const stage = stages.find((s) => s === x.stage);
+  check(x.stage == null || stage);
+  for (const key of ["image", "nc", "pc", "emotions", "body", "notes"])
     check(x[key] == null || typeof x[key] === "string");
   return {
     ...x,
     target_id: x.target_id,
     target: x.target,
+    stage,
     sud: score("sud", x.sud),
     voc: score("voc", x.voc),
   };

@@ -58,6 +58,62 @@ export function field(
   input.value = value;
   return input;
 }
+/** A slider that stays "not set" until touched, so no score is ever implied. */
+export function slider(
+  el: HTMLElement,
+  name: string,
+  min: number,
+  max: number,
+  value: number | undefined,
+  change: (value?: number) => void,
+) {
+  const box = el.createDiv("tn-field tn-slider");
+  const head = box.createDiv("tn-slider-head");
+  head.createSpan({ text: name });
+  const output = head.createEl("output");
+  const clear = button(
+    head,
+    t("Clear"),
+    "x",
+    () => {
+      set(undefined);
+      input.focus();
+    },
+    "tn-icon tn-small",
+  );
+  const input = box.createEl("input", {
+    type: "range",
+    attr: {
+      min: String(min),
+      max: String(max),
+      step: "1",
+      "aria-label": name,
+    },
+  });
+  const show = () => {
+    const text = value === undefined ? t("Not set") : String(value);
+    output.textContent = text;
+    input.setAttribute("aria-valuetext", text);
+    input.value = String(value ?? min);
+    box.classList.toggle("is-unset", value === undefined);
+    clear.hidden = value === undefined;
+  };
+  const set = (next?: number) => {
+    value = next;
+    show();
+    change(next);
+  };
+  input.oninput = () => set(input.valueAsNumber);
+  // Choosing the lowest value does not move the thumb, so no input event fires.
+  input.onclick = () => {
+    if (value === undefined) set(input.valueAsNumber);
+  };
+  input.onkeydown = (e) => {
+    if (value === undefined && /^(Arrow|Home|End|Page)/.test(e.key))
+      set(input.valueAsNumber);
+  };
+  show();
+}
 export class Dialog extends Modal {
   form: HTMLFormElement;
   constructor(app: App, title: string) {
@@ -66,9 +122,12 @@ export class Dialog extends Modal {
     this.setTitle(title);
     this.form = this.contentEl.createEl("form");
   }
-  submit(title: string, action: Action) {
+  submit(title: string, action: Action, cancel?: () => void) {
     const footer = this.form.createDiv("tn-actions");
-    button(footer, t("Cancel"), "", () => this.close());
+    button(footer, t("Cancel"), "", () => {
+      cancel?.();
+      this.close();
+    });
     const save = footer.createEl("button", {
       type: "submit",
       text: title,

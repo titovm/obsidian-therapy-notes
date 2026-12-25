@@ -300,3 +300,11 @@ Verification: 15 automated tests passed in the simulated vault, and the pages we
 - Layout update, 2026-12-25: at the owner's request, reduced outer margins and page padding, raised the book width limit to 1560 px, made pages taller and split the spread 5:7 so the note page is wider than the list. Visual style unchanged.
 
 - Russian interface, 2026-12-25: owner requested a Russian translation. Russian is the default and English remains available through the `language` setting. Text lives in `src/i18n.ts`. Property names, stored status values, folder names and existing note text are unchanged. Owner-confirmed abbreviations: SUD is ШСБ and VoC is ДПК; the stored property names stay `sud` and `voc`. Other clinical wording (ДПДГ, мишень, негативное и позитивное убеждение) awaits owner review.
+
+## 15. Observation protocol · owner specification, 2026-12-25
+
+- Initial observation, in this order: image (text area), negative cognition, positive cognition, VoC (slider), emotions, SUD (slider), body sensations. In-between observations: SUD, VoC, notes. Final observation: final SUD, VoC and notes for that session.
+- Schema v1 gains optional observation fields `stage` (`initial`, `interim`, `final`), `image` and `emotions`. Earlier entries have no stage, remain valid and are shown as plain observations. No migration.
+- At most one initial and one final observation per target in a session. In-between entries are unlimited. Display order is initial, in between, final; stored order is the order of entry.
+- Implementation choices: all fields optional, sliders record nothing until touched, whole-number steps, unsaved forms kept in memory until saved or cancelled.
+- Entries can be edited and deleted. Both refuse if the entry changed elsewhere, and editing preserves custom properties.

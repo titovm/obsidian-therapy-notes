@@ -125,12 +125,9 @@ export const ru = {
     "Не удалось выполнить действие. Проверьте папку, свойства заметки и права доступа.",
   // Targets and observations
   "Age unknown": "Возраст неизвестен",
-  "Link target · {date}": "Связать мишень · {date}",
   Target: "Мишень",
   "Choose a target": "Выберите мишень",
   "Newly created target": "Только что созданная мишень",
-  "All fields below are optional. Each save adds a separate entry.":
-    "Все поля ниже необязательны. Каждое сохранение добавляет отдельную запись.",
   "SUD (0–10)": "ШСБ (0–10)",
   "VoC (1–7)": "ДПК (1–7)",
   "Negative cognition": "Негативное убеждение",
@@ -139,6 +136,24 @@ export const ru = {
   Notes: "Заметки",
   "Add entry": "Добавить запись",
   "Add observation": "Добавить наблюдение",
+  "New observation · {date}": "Новое наблюдение · {date}",
+  "Edit observation · {date}": "Изменить наблюдение · {date}",
+  "Edit observation": "Изменить наблюдение",
+  "Delete observation": "Удалить наблюдение",
+  "Delete this observation?": "Удалить это наблюдение?",
+  "It will be removed from the session note. This cannot be undone.":
+    "Оно будет удалено из заметки сессии. Отменить это нельзя.",
+  Delete: "Удалить",
+  "Save changes": "Сохранить изменения",
+  Observation: "Наблюдение",
+  Stage: "Этап",
+  Initial: "Начальное",
+  "In between": "Промежуточное",
+  Final: "Итоговое",
+  Image: "Образ",
+  Emotions: "Эмоции",
+  "Not set": "не указано",
+  Clear: "Очистить",
   "Age at event · {name}": "Возраст на момент события · {name}",
   "Save age": "Сохранить возраст",
   "Target status": "Статус мишени",
@@ -151,9 +166,6 @@ export const ru = {
   "Unresolved target": "Мишень не найдена",
   SUD: "ШСБ",
   VoC: "ДПК",
-  NC: "НУ",
-  PC: "ПУ",
-  Body: "Тело",
   // Settings
   Language: "Язык",
   "Choose a dedicated client folder in this vault. Leave it blank to stop indexing. Changing this setting never moves notes.":
@@ -191,6 +203,8 @@ export const ru = {
     "В теге можно использовать буквы, цифры, пробелы, дефисы и /. Нужна хотя бы одна буква.",
   "Choose a valid date.": "Выберите правильную дату.",
   "Invalid folder numbering.": "Ошибка в нумерации папок.",
+  "This session already has an observation of this stage for the target.":
+    "В этой сессии уже есть наблюдение этого этапа для данной мишени.",
   "Record changed. Refresh and try again.":
     "Запись изменилась. Обновите и попробуйте снова.",
   "Note moved or unavailable. Refresh the directory.":

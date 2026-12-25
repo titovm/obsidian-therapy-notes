@@ -114,7 +114,8 @@
   outline: 2px solid var(--rust);
   outline-offset: 2px;
 }
-.tn button.tn-icon span:last-child {
+.tn button.tn-icon span:last-child,
+.tn-dialog button.tn-icon span:last-child {
   position: absolute;
   clip-path: inset(100%);
   width: 1px;
@@ -319,17 +320,6 @@
 .tn-history summary {
   cursor: pointer;
 }
-.tn-history > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  align-items: center;
-  padding: 6px 0;
-}
-.tn-history button.tn-button {
-  font-size: 13px;
-  padding: 6px;
-}
 .tn-foot {
   justify-content: center;
   color: var(--muted);
@@ -421,7 +411,8 @@
   }
 }
 
-.tn .tn-button[hidden] {
+.tn .tn-button[hidden],
+.tn-dialog button.tn-button[hidden] {
   display: none;
 }
 .tn-save {
@@ -566,4 +557,100 @@ textarea.tn-recovery {
 .tn .tn-client > .tn-button:not(.tn-row) {
   flex: none;
   white-space: nowrap;
+}
+.tn-group {
+  padding: 10px 0 4px;
+}
+.tn-group + .tn-group {
+  border-top: 1px solid var(--rule);
+  margin-top: 8px;
+}
+.tn .tn-group button.tn-group-title {
+  padding: 2px 0;
+  background: transparent;
+  text-align: left;
+  font: 600 16px/1.3 var(--serif);
+}
+.tn .tn-group button.tn-group-title:hover {
+  text-decoration: underline;
+}
+.tn-observation {
+  padding: 5px 0 5px 12px;
+  margin: 6px 0;
+  border-left: 2px solid var(--tab);
+}
+.tn-observation-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+}
+.tn-stage-name {
+  color: #873b23;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.tn button.tn-small,
+.tn-dialog button.tn-small {
+  position: relative;
+  padding: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+.tn button.tn-small svg,
+.tn-dialog button.tn-small svg {
+  width: 14px;
+  height: 14px;
+}
+.tn-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  color: var(--ink);
+}
+.tn-text {
+  flex: 1 0 100%;
+  white-space: pre-wrap;
+}
+.tn-value-name {
+  color: var(--muted);
+  margin-right: 7px;
+}
+.tn-score > :last-child {
+  font-weight: 650;
+}
+.tn-group > .tn-actions {
+  gap: 4px;
+}
+.tn-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.tn-pickers > .tn-field {
+  flex: 1 1 200px;
+}
+.tn-slider-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+.tn-slider output {
+  margin-left: auto;
+  font-weight: 650;
+}
+.tn-slider.is-unset output {
+  color: var(--muted);
+  font-weight: 400;
+}
+.tn-dialog .tn-slider input[type="range"] {
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  accent-color: var(--rust);
+}
+.tn-slider.is-unset input[type="range"] {
+  opacity: 0.45;
 }
