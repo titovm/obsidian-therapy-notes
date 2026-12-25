@@ -1,0 +1,9 @@
+{
+  "id": "therapy-notes",
+  "name": "Therapy Notes",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.0",
+  "description": "Browse clients, write session notes and follow EMDR targets in local Markdown.",
+  "author": "Therapy Notes",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,5 @@
+- Install with `npm ci`, then check changes with `npm run build` and `npm test`.
+- Deploy only with `npm run deploy -- --confirm-development` into the marked synthetic vault `.dev/Therapy-Dev`.
+- Never add the `.therapy-dev` marker to an existing personal or clinical vault.
+- Run `node scripts/fixtures.mjs` only to seed a fresh marked synthetic vault, never against real files.
+- Keep real client records and exports outside this project folder.

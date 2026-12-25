@@ -1,0 +1,14 @@
+node_modules/
+main.js
+*.map
+.dev/
+.env*
+*.local*
+*.one
+*.onepkg
+*.zip
+exports/
+Clients/
+.obsidian/
+.DS_Store
+*.png
