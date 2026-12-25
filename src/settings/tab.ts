@@ -78,7 +78,7 @@ export class Settings extends PluginSettingTab {
         }),
     );
     new Setting(el)
-      .setName(t("Show previous session beside new note"))
+      .setName(t("Show previous session while writing a new one"))
       .addToggle((t) =>
         t.setValue(cfg.split).onChange((v) => {
           cfg.split = v;

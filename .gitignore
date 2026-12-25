@@ -12,3 +12,4 @@ Clients/
 .obsidian/
 .DS_Store
 *.png
+!docs/screenshots/*.png

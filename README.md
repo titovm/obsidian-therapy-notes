@@ -4,13 +4,23 @@ An [Obsidian](https://obsidian.md) plugin for psychotherapists who want to keep 
 
 The interface is available in Russian (default) and English.
 
+**Client list:** find a client, see their last session or start a new one.
+
+![Client list with a search field, each client's age and last session date, and New session buttons](docs/screenshots/clients.png)
+
+**Client view:** sessions on the left, with the selected note, its tags and its EMDR observations on the right.
+
+![A client's page shown as an open book, with six sessions on the left and the latest session's observations on the right](docs/screenshots/client.png)
+
+_All clients and notes shown are fictional._
+
 > [!WARNING]
 > This is an early development version, tested mainly with automated tests and fictional data. Try it in a separate vault with made-up clients, and read [Privacy and safety](#privacy-and-safety) before considering it for real records.
 
 ## Features
 
 - **Client directory.** Search, sort and archive clients, and see the date of each client's last session.
-- **Session book.** Read and edit notes on the page with autosave. A new session can open beside the previous one.
+- **Session book.** Read and edit notes on the page with autosave. A new session opens on the page ready to write, with the previous one alongside.
 - **EMDR targets.** Record status, age at the event, and initial, in-between and final observations for each session, then see a target's history in one place.
 - **Tags.** Tag a whole session or a single paragraph, then list every place a technique was used across all clients. Useful for preparing lectures or supervision.
 - **Templates.** Use your own Markdown templates for client profiles, sessions and targets.
@@ -51,7 +61,7 @@ To use English, open the plugin settings, change **Язык** to **English** and
 2. Choose **Use Clients in this vault**, or set another folder in the plugin settings. The plugin only reads and writes client records inside that folder.
 3. Add a client, then choose **New session**.
 4. Click **Edit** or double-click the text to write. Changes save after a short pause, or immediately with Cmd/Ctrl+S.
-5. Add targets under **Targets**, then use **Add observation** in a session.
+5. Add targets under **Targets**, then use **Add observation** in a session, also while you are writing.
 
 ### Observations
 

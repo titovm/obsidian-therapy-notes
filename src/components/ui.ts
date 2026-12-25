@@ -240,7 +240,12 @@ export async function openNote(store: Store, note: Entry) {
   const file = await store.verify(note);
   await store.app.workspace.getLeaf("tab").openFile(file);
 }
-export function newSession(store: Store, c: Entry) {
+export function newSession(
+  store: Store,
+  c: Entry,
+  created: (path: string) => void,
+  existing: (session: Entry) => void,
+) {
   const title =
     store.config.display === "code" ? folderOf(c).split("/").pop() : c.label;
   const dialog = new Dialog(
@@ -254,19 +259,8 @@ export function newSession(store: Store, c: Entry) {
   let duplicate = false;
   const save = dialog.submit(t("Create session"), async () => {
     check(iso(date.value), "Choose a valid date.");
-    const previous = sessions.find((s) => s.date <= date.value);
-    const prior =
-      store.config.split && previous ? await store.verify(previous) : null;
     const file = await store.addSession(c, date.value, duplicate);
-    const workspace = store.app.workspace;
-    const leaf = workspace.getLeaf("tab");
-    if (prior) {
-      await leaf.openFile(prior, { state: { mode: "preview" } });
-      await workspace
-        .createLeafBySplit(leaf, "vertical")
-        .openFile(file, { active: true, state: { mode: "source" } });
-    } else
-      await leaf.openFile(file, { active: true, state: { mode: "source" } });
+    created(file.path);
   });
   date.oninput = () => {
     info.empty();
@@ -286,15 +280,10 @@ export function newSession(store: Store, c: Entry) {
         text: t("This date already has a note. Existing files will be kept."),
       });
     for (const m of matches)
-      button(
-        info,
-        t("Open {name}", { name: m.label }),
-        "file-text",
-        async () => {
-          await openNote(store, m);
-          dialog.close();
-        },
-      );
+      button(info, t("Open {name}", { name: m.label }), "file-text", () => {
+        existing(m);
+        dialog.close();
+      });
   };
   date.dispatchEvent(new Event("input"));
 }

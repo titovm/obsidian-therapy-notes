@@ -308,3 +308,10 @@ Verification: 15 automated tests passed in the simulated vault, and the pages we
 - At most one initial and one final observation per target in a session. In-between entries are unlimited. Display order is initial, in between, final; stored order is the order of entry.
 - Implementation choices: all fields optional, sliders record nothing until touched, whole-number steps, unsaved forms kept in memory until saved or cancelled.
 - Entries can be edited and deleted. Both refuse if the entry changed elsewhere, and editing preserves custom properties.
+
+## 16. New sessions open in the book (2026-12-25)
+
+- At the owner's request, a new session opens on the right page of the book, ready to write, instead of the native Obsidian editor. This replaces the split native panes described earlier.
+- The previous session is shown read-only on the left page while the new one is written. The existing setting turns this off.
+- An existing session chosen in the date dialog also opens in the book. Only Open note uses the native editor.
+- Add observation stays available while a session is being edited. The text is saved first, and the cursor returns to it when the form closes.

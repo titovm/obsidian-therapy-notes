@@ -49,7 +49,13 @@ export function observationDialog(
   view: Book,
   c: Entry,
   session: Entry,
-  options: { target?: string; stage?: Stage; previous?: Placed } = {},
+  options: {
+    target?: string;
+    stage?: Stage;
+    previous?: Placed;
+    saved?: () => void;
+    closed?: () => void;
+  } = {},
 ) {
   const { previous } = options;
   const store = view.store;
@@ -74,6 +80,7 @@ export function observationDialog(
       date: pretty(session.date),
     }),
   );
+  dialog.onClose = () => options.closed?.();
   const form = dialog.form;
   const pickers = form.createDiv("tn-pickers");
   const picker = (name: string) =>
@@ -202,6 +209,7 @@ export function observationDialog(
         if (filled(draft.values[k])) values[k] = draft.values[k];
       await store.saveObservation(session, found, values, previous);
       drafts.delete(key);
+      options.saved?.();
     },
     () => drafts.delete(key),
   );

@@ -20,11 +20,17 @@ export class PageEditor {
     actions: HTMLElement,
     finish: () => void,
     discard: () => void,
+    observe?: (closed: () => void) => void,
   ) {
     pane.empty();
     actions.empty();
     button(actions, t("Done"), "check", finish, "tn-primary");
     button(actions, t("Tag text"), "tag", () => this.tag());
+    // Saves the text first, so autosave never runs beside the observation.
+    if (observe)
+      button(actions, t("Add observation"), "plus", async () => {
+        if (await this.flush()) observe(() => this.input.focus());
+      });
     this.retry = button(actions, t("Retry save"), "refresh-cw", () =>
       this.flush(),
     );

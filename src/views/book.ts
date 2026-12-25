@@ -1,5 +1,5 @@
 import { ageLabel, count, pretty, t, translate } from "../i18n";
-import { ItemView, WorkspaceLeaf } from "obsidian";
+import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
 import type TherapyNotes from "../main";
 import { body, folderOf } from "../storage/store";
 import { ageInYears, blocks } from "../domain/model";
@@ -11,12 +11,13 @@ import {
   editBirthDate,
   newSession,
   openNote,
+  report,
   tagChip,
   tagDialog,
 } from "../components/ui";
 import { PageEditor } from "../components/page-editor";
 import { tagPage } from "./tags";
-import { history } from "./observations";
+import { history, observationDialog } from "./observations";
 import { targetTools, ageText } from "./targets";
 
 export const VIEW = "therapy-notes-book";
@@ -39,6 +40,8 @@ export class Book extends ItemView {
   private passage?: number;
   private editor?: PageEditor;
   private pendingClient = "";
+  /** Path of a session just created, until it is indexed and open to write. */
+  private pendingSession = "";
   get store() {
     return this.owner.store;
   }
@@ -87,6 +90,7 @@ export class Book extends ItemView {
   ): void {
     this.leave(() => {
       this.browsing = false;
+      this.pendingSession = "";
       this.client = id;
       this.selected = selected;
       this.section = section;
@@ -102,6 +106,7 @@ export class Book extends ItemView {
       }
       this.tag = tag;
       this.browsing = true;
+      this.pendingSession = "";
       this.client = this.selected = "";
       this.draw();
     });
@@ -117,7 +122,7 @@ export class Book extends ItemView {
     const scroll = el.querySelector(".tn-preview")?.scrollTop;
     const previous = el.querySelector(".tn-preview")?.getAttribute("data-note");
     if (reset) {
-      this.pendingClient = "";
+      this.pendingClient = this.pendingSession = "";
       this.client = this.search = this.order = this.selected = "";
       this.tag = this.tagSearch = "";
       this.tagScroll = 0;
@@ -135,6 +140,14 @@ export class Book extends ItemView {
     ) {
       this.client = this.pendingClient;
       this.pendingClient = "";
+    }
+    const created =
+      this.pendingSession &&
+      store.records.find((r) => r.path === this.pendingSession);
+    if (created) {
+      this.client = created.client;
+      this.section = "session";
+      this.selected = created.id;
     }
     const c = store.records.find(
       (r) => r.kind === "client" && this.client === r.id,
@@ -282,7 +295,7 @@ export class Book extends ItemView {
     if (c.status === "active") {
       if (this.section === "target")
         button(left, t("New target"), "plus", () => this.newTarget(c));
-      else button(left, t("New session"), "plus", () => newSession(store, c));
+      else button(left, t("New session"), "plus", () => this.newSession(c));
     }
     if (this.section === "client")
       button(
@@ -337,7 +350,20 @@ export class Book extends ItemView {
             this.editor = undefined;
             this.visit(c.id, note.kind, note.id);
           },
+          note.kind === "session" && c.status === "active"
+            ? (closed) =>
+                observationDialog(this, c, note, {
+                  closed,
+                  // The list is hidden while writing, so confirm in words.
+                  saved: () => new Notice(t("Observation saved.")),
+                })
+            : undefined,
         );
+        if (note === created) {
+          this.pendingSession = "";
+          const prior = list[list.indexOf(note) + 1];
+          if (prior && store.config.split) await this.priorSession(prior, left);
+        }
       };
       const editButton = button(
         actions,
@@ -376,6 +402,11 @@ export class Book extends ItemView {
           });
         },
       );
+      if (note === created)
+        edit().catch((e) => {
+          this.pendingSession = "";
+          report(e);
+        });
     } else right.createEl("p", { text: t("Select a note to see it here.") });
     const footer = wrap.createDiv("tn-foot");
     footer.createSpan({
@@ -451,6 +482,33 @@ export class Book extends ItemView {
     }
     pane.scrollTop = scroll ?? 0;
     if (scroll === undefined) found?.scrollIntoView({ block: "nearest" });
+  }
+  private newSession(c: Entry) {
+    newSession(
+      this.store,
+      c,
+      (path) => {
+        this.visit(c.id);
+        this.pendingSession = path;
+        this.owner.refresh();
+      },
+      (session) => this.visit(c.id, "session", session.id),
+    );
+  }
+  /** Shows the previous session, read-only, while a new one is written. */
+  private async priorSession(prior: Entry, page: HTMLElement) {
+    const text = body(
+      await this.store.vault.cachedRead(this.store.file(prior)),
+    );
+    if (!this.editor || !this.contentEl.contains(page)) return;
+    const box = page.createDiv("tn-prior");
+    box.createDiv({
+      cls: "tn-kicker",
+      text: t("Previous session") + "   /   " + pretty(prior.date),
+    });
+    const pane = box.createDiv("tn-preview");
+    for (const block of blocks(text))
+      this.passageText(pane.createEl(block.heading ? "h3" : "p"), block);
   }
   newTarget(c: Entry, after?: (id: string) => void) {
     targetDialog(this.app, async (label, age) => {
@@ -554,9 +612,7 @@ export class Book extends ItemView {
         b.createSpan({ cls: "tn-dots" });
         b.createSpan({ cls: "tn-date", text: pretty(last(c)) });
         if (!this.archived)
-          button(row, t("New session"), "plus", () =>
-            newSession(this.store, c),
-          );
+          button(row, t("New session"), "plus", () => this.newSession(c));
       }
     };
     search.oninput = status.onchange = order.onchange = render;

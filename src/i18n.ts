@@ -135,6 +135,7 @@ export const ru = {
   "Body sensations": "Телесные ощущения",
   Notes: "Заметки",
   "Add entry": "Добавить запись",
+  "Observation saved.": "Наблюдение сохранено.",
   "Add observation": "Добавить наблюдение",
   "New observation · {date}": "Новое наблюдение · {date}",
   "Edit observation · {date}": "Изменить наблюдение · {date}",
@@ -181,8 +182,9 @@ export const ru = {
   "Display labels": "Отображаемые имена",
   "Folder codes": "Коды папок",
   "Session filenames": "Имена файлов сессий",
-  "Show previous session beside new note":
-    "Показывать прошлую сессию рядом с новой",
+  "Previous session": "Прошлая сессия",
+  "Show previous session while writing a new one":
+    "Показывать прошлую сессию, пока пишется новая",
   "Apply settings": "Применить настройки",
   "Settings saved.": "Настройки сохранены.",
   "Use a relative folder path without hidden folders or special characters.":

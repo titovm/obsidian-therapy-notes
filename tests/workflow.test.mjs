@@ -140,6 +140,7 @@ class Modal {
   open() {}
   close() {
     this.modalEl.remove();
+    this.onClose?.();
   }
 }
 const errors = [];
@@ -269,10 +270,37 @@ test("production bundle runs a synthetic client workflow with simulated Obsidian
   );
   document.querySelector("form").requestSubmit();
   await tick();
-  assert.deepEqual(opened, [
-    later.path,
-    "Clients/C001/Sessions/2026-12-08-2.md",
-  ]);
+  // The new session opens in the book, ready to write, never natively.
+  s.refresh();
+  book.draw();
+  await tick();
+  assert.deepEqual(opened, []);
+  const fresh = files.get("Clients/C001/Sessions/2026-12-08-2.md");
+  assert.equal(book.selected, fm(fresh).session_id);
+  const editor = el.querySelector("textarea.tn-editor");
+  assert.equal(document.activeElement, editor);
+  assert(
+    el.querySelector(".tn-left .tn-prior").textContent.includes("8 Dec 2026"),
+  );
+  editor.value = "Written in the book";
+  editor.dispatchEvent(new window.Event("input"));
+  el.querySelector('button[aria-label="Done"]').click();
+  await tick();
+  assert(fresh.text.includes("Written in the book"));
+  assert(!el.querySelector(".tn-editor, .tn-prior"));
+  // Picking an existing session in the date dialog also stays in the book.
+  el.querySelector('button[aria-label="New session"]').click();
+  const again = document.querySelector("form input[type=date]");
+  again.value = fm(one).date;
+  again.dispatchEvent(new window.Event("input"));
+  document.querySelector("form .tn-conflict button").click();
+  await tick();
+  assert.equal(
+    fm(files.get(s.records.find((r) => r.id === book.selected).path)).date,
+    fm(one).date,
+  );
+  assert(!document.querySelector("form"));
+  assert.deepEqual(opened, []);
   assert.deepEqual(errors, []);
   assert.equal(s.issues, 0);
 });
@@ -412,6 +440,60 @@ test("client birth date is required on creation, editable on legacy profiles and
   assert.equal(fm(file).custom, "kept");
   assert(file.text.endsWith("Original text"));
   await assert.rejects(s.setBirthDate(client, "1999-01-02"));
+});
+
+test("observations can be added while writing without losing text", async () => {
+  const plugin = new mod.exports.default();
+  await plugin.onload();
+  const store = plugin.store;
+  const id = await store.addClient("Writing observer", "1980-01-01");
+  store.refresh();
+  const c = store.list(id, "client")[0];
+  await store.addSession(c, "2026-12-01");
+  const target = await store.addTarget(c, "Target", 5);
+  store.refresh();
+  const book = viewFactory({});
+  await book.onOpen();
+  const el = book.contentEl;
+  const click = (label) =>
+    el.querySelector('button[aria-label="' + label + '"]').click();
+  book.visit(id, "client");
+  click("Edit");
+  await tick();
+  assert(!el.querySelector('button[aria-label="Add observation"]'));
+  book.visit(id, "session");
+  await tick();
+  click("Edit");
+  await tick();
+  const file = store.file(store.list(id, "session")[0]);
+  const input = el.querySelector("textarea.tn-editor");
+  for (const [n, stage] of ["initial", "interim"].entries()) {
+    input.value += "\nLine " + n;
+    input.dispatchEvent(new window.Event("input"));
+    click("Add observation");
+    await tick();
+    assert(file.text.endsWith("Line " + n), "text is saved before the form");
+    const form = document.querySelector("form");
+    const picker = form.querySelector("select");
+    picker.value = target;
+    picker.dispatchEvent(new window.Event("change"));
+    form.requestSubmit();
+    await tick();
+    assert.equal(errors.pop(), "Observation saved.");
+    assert.equal(fm(file).observations[n].stage, stage);
+    store.refresh();
+    book.draw();
+    assert.equal(el.querySelector("textarea.tn-editor"), input);
+    assert.equal(document.activeElement, input);
+  }
+  input.value += "\nAfterwards";
+  input.dispatchEvent(new window.Event("input"));
+  click("Done");
+  await tick();
+  assert(file.text.endsWith("Line 0\nLine 1\nAfterwards"));
+  assert.equal(fm(file).observations.length, 2);
+  assert.equal(el.querySelectorAll(".tn-observation").length, 2);
+  assert.deepEqual(errors, []);
 });
 
 test("in-page editing preserves YAML, flushes navigation and protects drafts from external edits", async () => {
