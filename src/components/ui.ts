@@ -169,8 +169,8 @@ function birthDateField(form: HTMLFormElement, value = "") {
   input.max = today();
   input.min = "0001-01-01";
   const preview = form.createEl("output", { attr: { "aria-live": "polite" } });
+  // Never change min or max while typing: Chromium then restarts the year.
   const showAge = () => {
-    input.max = today();
     preview.textContent =
       input.validity.valid && iso(input.value)
         ? ageLabel(ageInYears(input.value))

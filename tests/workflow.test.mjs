@@ -378,8 +378,13 @@ test("client birth date is required on creation, editable on legacy profiles and
   form.querySelector("input[type=text]").value = "Test birthday";
   const date = form.querySelector("input[type=date]");
   assert(date.required);
+  // Any attribute write here makes Chromium restart a half-typed year.
+  const writes = new window.MutationObserver(() => {});
+  writes.observe(date, { attributes: true });
   date.value = "1980-01-01";
   date.dispatchEvent(new window.Event("input"));
+  assert.equal(writes.takeRecords().length, 0);
+  writes.disconnect();
   const age = "Age " + (new Date().getFullYear() - 1980);
   assert.equal(form.querySelector("output").textContent, age);
   form.requestSubmit();
